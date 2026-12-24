@@ -6,9 +6,11 @@
 
 A local Windows now-playing overlay for OBS Studio and Streamlabs Desktop with artwork, artist, title, time and progress. Long track and artist names scroll smoothly; short labels stay still. Hides on pause/stop. Six styles: Battle-inspired, Glass, Compact, Spotify Line, Pulse and Vinyl Ring.
 
+**Support the author:** [DonationAlerts](https://www.donationalerts.com/r/vs_ky)
+
 ## Download
 
-[Download ZIP](https://github.com/VsKy76/VsKy-Music-Widget-OBS/archive/refs/heads/main.zip). Windows 10/11. No separate account or API key needed.
+[Download ZIP](https://github.com/VsKy76/VK-Fast-Yandex-Music-Widget-OBS-Streamlabs/archive/refs/heads/main.zip). Windows 10/11. No separate account or API key needed.
 
 ## Setup
 

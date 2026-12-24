@@ -6,9 +6,11 @@
 
 Локальный виджет Windows для OBS Studio и Streamlabs Desktop: обложка, исполнитель, название, время и плавный прогресс. Длинные названия и имена исполнителей плавно прокручиваются, короткие неподвижны. Пауза или остановка скрывает карточку. Шесть стилей: Battle-inspired (прозрачный), Glass, Compact, Spotify Line (в одну строку), Pulse и Vinyl Ring.
 
+**Поддержать автора:** [DonationAlerts](https://www.donationalerts.com/r/vs_ky)
+
 ## Скачать
 
-[Скачать ZIP виджета](https://github.com/VsKy76/VsKy-Music-Widget-OBS/archive/refs/heads/main.zip). Для Windows 10/11. Код работает локально; никаких аккаунтов или ключей настраивать не нужно.
+[Скачать ZIP виджета](https://github.com/VsKy76/VK-Fast-Yandex-Music-Widget-OBS-Streamlabs/archive/refs/heads/main.zip). Для Windows 10/11. Код работает локально; никаких аккаунтов или ключей настраивать не нужно.
 
 ## Установка
 
