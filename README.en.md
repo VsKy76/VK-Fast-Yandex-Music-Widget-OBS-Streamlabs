@@ -1,4 +1,4 @@
-# VsKy Music Widget — OBS Studio / Streamlabs Desktop
+# VK Fast & Yandex Music — widget for OBS Studio / Streamlabs Desktop
 
 [Русский](README.md) | [English](README.en.md)
 
@@ -14,12 +14,14 @@ A local Windows now-playing overlay for OBS Studio and Streamlabs Desktop with a
 
 ## Setup
 
-1. Download and extract the repository ZIP to a permanent folder.
-2. Start VK Fast or Yandex Music (with PulseSync if needed).
-3. Run **Enable-AutoStart.cmd** once. The widget will start silently when VK Fast or Yandex Music opens, including after a Windows restart. Alternatively run Start.cmd and keep it open.
-4. Open http://127.0.0.1:38765/ to choose a design and source.
-5. Click Copy URL; in OBS Studio add a Browser source, disable Local file, paste the URL and set the size listed on the preview (default 440 × 150).
-6. Verify playback, pause, and track changes. The demo option is for preview only.
+1. Download the ZIP and extract it to a permanent folder.
+2. Run `Start.cmd` and keep its window open.
+3. Open http://127.0.0.1:38765/ in your browser. Select Demo to preview all six styles without music.
+4. Start VK Fast or Yandex Music, select the source and style, then copy the OBS / Streamlabs URL.
+5. In OBS Studio, add a Browser source, disable Local file, paste the URL and set the dimensions from the preview (default 440 × 150).
+6. Position the widget on the scene; verify track changes and pause.
+
+**Optional:** run `Enable-AutoStart.cmd` once to launch the widget silently when VK Fast or Yandex Music opens, including after a Windows restart. PulseSync is only a fallback if Yandex Music does not expose a system media session.
 
 ### Streamlabs Desktop
 
