@@ -8,6 +8,10 @@ A local Windows now-playing overlay for OBS Studio and Streamlabs Desktop with a
 
 **Support the author:** [DonationAlerts](https://www.donationalerts.com/r/vs_ky)
 
+## Version 1.1.0
+
+Fixes the Yandex Music timer repeatedly resetting when the media session reports a stale position. The current track uses a continuous local clock, with matching PulseSync playback data preferred when available. After updating, restart only the widget helper and refresh the browser source in OBS/Streamlabs.
+
 ## Download
 
 [Download ZIP](https://github.com/VsKy76/VK-Fast-Yandex-Music-Widget-OBS-Streamlabs/archive/refs/heads/main.zip). Windows 10/11. No separate account or API key needed.

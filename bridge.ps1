@@ -37,6 +37,41 @@ function Get-Art($p,$key) {
   return $value
  }catch {return ''}finally{if($stream){$stream.Dispose()};if($ms){$ms.Dispose()}}
 }
+# The WinRT Position is a snapshot, not a continuously running stopwatch.
+function Resolve-Timeline([double]$raw,[double]$duration,$updated,$rate,[DateTimeOffset]$now) {
+ $raw=[Math]::Max(0,$raw)
+ $position=$raw
+ try {
+  if($null -eq $rate){$rate=1.0}else{$rate=[double]$rate}
+  if($rate -gt 0 -and $rate -le 4 -and $null -ne $updated){
+   $age=($now-[DateTimeOffset]$updated).TotalSeconds
+   # Only extrapolate a valid, recent timestamp; the browser handles stale samples.
+   if($age -ge 0 -and $age -le 30){$position=$raw+$age*$rate}
+  }
+ }catch{}
+ if($duration -gt 0){$position=[Math]::Min($duration,$position)}
+ return [Math]::Max(0,$position)
+}
+function Same-TrackTitle($a,$b) {
+ if(-not $a -or -not $b){return $false}
+ return ([string]$a).Trim() -ieq ([string]$b).Trim()
+}
+function Prefer-PulsePosition($windows,$pulse) {
+ if($windows.source -eq 'yandex' -and $pulse -and $pulse.playing -and (Same-TrackTitle $windows.title $pulse.title)){
+  # Never splice two different songs/artists. Titles are sometimes equal across
+  # edits, so require matching artist (if provided) and a compatible duration.
+  $artistsMatch=(-not $windows.artist -or -not $pulse.artist -or (([string]$windows.artist).Trim() -ieq ([string]$pulse.artist).Trim()))
+  $durationMatch=($windows.duration -le 0 -or $pulse.duration -le 0 -or [Math]::Abs($windows.duration-$pulse.duration) -le 3)
+  if($artistsMatch -and $durationMatch){
+   $windows.position=$pulse.position
+   $windows.positionRaw=$pulse.positionRaw
+   $windows.positionProvider='pulse'
+   if($windows.duration -le 0){$windows.duration=$pulse.duration}
+  }
+ }
+ return $windows
+}
+
 function Get-WindowsTracks($source) {
  if(-not $script:asTask){return}
  try{
@@ -54,9 +89,10 @@ function Get-WindowsTracks($source) {
    if(-not $p.Title){continue}
    $t=$s.GetTimelineProperties()
    $start=$t.StartTime.TotalSeconds;$duration=[Math]::Max(0,$t.EndTime.TotalSeconds-$start)
-   $position=[Math]::Max(0,$t.Position.TotalSeconds-$start)
+   $rawPosition=[Math]::Max(0,$t.Position.TotalSeconds-$start)
+   $position=Resolve-Timeline $rawPosition $duration $t.LastUpdatedTime $info.PlaybackRate ([DateTimeOffset]::UtcNow)
    $id="$app|$($p.Title)|$($p.Artist)|$($p.AlbumTitle)"
-   @{playing=$true;source=$kind;id=$id;title=$p.Title;artist=$p.Artist;position=$position;duration=$duration;cover=(Get-Art $p $id)}
+   @{playing=$true;source=$kind;id=$id;title=$p.Title;artist=$p.Artist;position=$position;positionRaw=$rawPosition;positionProvider='windows';duration=$duration;cover=(Get-Art $p $id)}
   }catch{$script:mediaError=$_.Exception.Message}
  }
  }catch{$script:mediaError=$_.Exception.Message;$script:manager=$null}
@@ -67,14 +103,18 @@ function Get-Pulse {
   if(-not $d.track -or $d.status -ne 'playing'){return}
   $cover=''
   if($d.track.coverUri){$u=([string]$d.track.coverUri).Replace('%%','300x300');if($u -notmatch '^https?://'){$u='https://'+$u};if($u -match '^https://'){$cover=$u}}
-  @{playing=$true;source='yandex';id="ym|$($d.track.realId)";title=$d.track.title;artist=($d.track.artists.name -join ', ');position=[double]$d.progress.position;duration=([double]$d.track.durationMs/1000);cover=$cover}
+  @{playing=$true;source='yandex';id="ym|$($d.track.realId)";title=$d.track.title;artist=($d.track.artists.name -join ', ');position=[double]$d.progress.position;positionRaw=[double]$d.progress.position;positionProvider='pulse';duration=([double]$d.track.durationMs/1000);cover=$cover}
  }catch{}
 }
 function Get-Track($source) {
  if($source -notin @('auto','vk','yandex')){$source='auto'}
  if($DemoOnly){return NoTrack}
  $tracks=@(Get-WindowsTracks $source)
- if($tracks.Count -gt 0){return $tracks[0]}
+ if($tracks.Count -gt 0){
+  $track=$tracks[0]
+  if($track.source -eq 'yandex'){$pulse=Get-Pulse;return (Prefer-PulsePosition $track $pulse)}
+  return $track
+ }
  if($source -ne 'vk'){$p=Get-Pulse;if($p){return $p}}
  return NoTrack
 }
